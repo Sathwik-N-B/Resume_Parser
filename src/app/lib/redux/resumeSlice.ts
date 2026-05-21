@@ -16,6 +16,8 @@ export const initialProfile: ResumeProfile = {
   firstName: "",
   lastName: "",
   address: "",
+  github: "",
+  linkedin: "",
   summary: "",
   email: "",
   phone: "",
@@ -26,6 +28,7 @@ export const initialProfile: ResumeProfile = {
 export const initialWorkExperience: ResumeWorkExperience = {
   company: "",
   jobTitle: "",
+  location: "",
   date: "",
   descriptions: [],
 };

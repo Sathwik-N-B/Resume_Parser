@@ -19,7 +19,7 @@ export const WorkExperiencesForm = () => {
 
   return (
     <Form form="workExperiences" addButtonText="Add Job">
-      {workExperiences.map(({ company, jobTitle, date, descriptions }, idx) => {
+      {workExperiences.map(({ company, jobTitle, location, date, descriptions }, idx) => {
         const handleWorkExperienceChange = (
           ...[
             field,
@@ -54,15 +54,23 @@ export const WorkExperiencesForm = () => {
             />
             <Input
               label="Job Title"
-              labelClassName="col-span-4"
+              labelClassName="col-span-3"
               name="jobTitle"
               placeholder="Software Engineer"
               value={jobTitle}
               onChange={handleWorkExperienceChange}
             />
             <Input
+              label="Location"
+              labelClassName="col-span-3"
+              name="location"
+              placeholder="Bangalore, India"
+              value={location}
+              onChange={handleWorkExperienceChange}
+            />
+            <Input
               label="Date"
-              labelClassName="col-span-2"
+              labelClassName="col-span-full"
               name="date"
               placeholder="Jun 2022 - Present"
               value={date}

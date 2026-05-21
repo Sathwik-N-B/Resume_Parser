@@ -3,6 +3,8 @@ export interface ResumeProfile {
   firstName: string;
   lastName: string;
   address: string;
+  github: string;
+  linkedin: string;
   email: string;
   phone: string;
   url: string;
@@ -13,6 +15,7 @@ export interface ResumeProfile {
 export interface ResumeWorkExperience {
   company: string;
   jobTitle: string;
+  location: string;
   date: string;
   descriptions: string[];
 }

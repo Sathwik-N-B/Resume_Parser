@@ -20,8 +20,27 @@ export const ResumePDFProfile = ({
   themeColor: string;
   isPDF: boolean;
 }) => {
-  const { name, email, phone, url, summary, location } = profile;
-  const iconProps = { email, phone, location, url };
+  const { name, email, phone, url, github, linkedin, summary, location } = profile;
+  const iconProps = { email, phone, location, url, github, linkedin };
+
+  const normalizeLink = (key: string, value: string) => {
+    switch (key) {
+      case "email":
+        return `mailto:${value}`;
+      case "phone":
+        return `tel:${value.replace(/[^\d+]/g, "")}`;
+      case "github": {
+        const handle = value.replace(/^github:\s*/i, "").trim();
+        return value.startsWith("http")
+          ? value
+          : `https://github.com/${handle.replace(/^@/, "")}`;
+      }
+      case "linkedin":
+        return value.startsWith("http") ? value : `https://${value}`;
+      default:
+        return value.startsWith("http") ? value : `https://${value}`;
+    }
+  };
 
   return (
     <ResumePDFSection style={{ marginTop: spacing["4"] }}>
@@ -52,27 +71,18 @@ export const ResumePDFProfile = ({
             }
           }
 
-          const shouldUseLinkWrapper = ["email", "url", "phone"].includes(key);
+          const shouldUseLinkWrapper = [
+            "email",
+            "url",
+            "phone",
+            "github",
+            "linkedin",
+          ].includes(key);
           const Wrapper = ({ children }: { children: React.ReactNode }) => {
             if (!shouldUseLinkWrapper) return <>{children}</>;
 
-            let src = "";
-            switch (key) {
-              case "email": {
-                src = `mailto:${value}`;
-                break;
-              }
-              case "phone": {
-                src = `tel:${value.replace(/[^\d+]/g, "")}`; // Keep only + and digits
-                break;
-              }
-              default: {
-                src = value.startsWith("http") ? value : `https://${value}`;
-              }
-            }
-
             return (
-              <ResumePDFLink src={src} isPDF={isPDF}>
+              <ResumePDFLink src={normalizeLink(key, value)} isPDF={isPDF}>
                 {children}
               </ResumePDFLink>
             );

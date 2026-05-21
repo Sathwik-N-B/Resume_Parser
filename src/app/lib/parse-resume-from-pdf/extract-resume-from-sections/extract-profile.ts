@@ -12,6 +12,7 @@ import {
   hasLetterAndIsAllUpperCase,
 } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/common-features";
 import { getTextWithHighestFeatureScore } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/feature-scoring-system";
+import { splitDelimitedTextItems } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/split-delimited-text-items";
 
 const ADDRESS_SUFFIXES =
   "Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Parkway|Pkwy|Place|Pl|Terrace|Ter|Circle|Cir";
@@ -20,6 +21,21 @@ const STREET_ADDRESS_PATTERN = new RegExp(
   "i"
 );
 const CITY_STATE_ZIP_PATTERN = /[A-Z][a-zA-Z\s.'-]+,\s*[A-Z]{2}(?:\s*\d{5}(?:-\d{4})?)?/;
+const hasAt = (item: TextItem) => item.text.includes("@");
+export const matchGithub = (item: TextItem) =>
+  item.text.match(/github(?:\.com)?[:/\s-]*\S+/i);
+export const matchLinkedIn = (item: TextItem) =>
+  item.text.match(/linkedin(?:\.com)?[:/\s-]*\S+/i);
+const GITHUB_FEATURE_SETS: FeatureSet[] = [
+  [matchGithub, 4, true],
+  [hasAt, -4],
+  [hasComma, -2],
+];
+const LINKEDIN_FEATURE_SETS: FeatureSet[] = [
+  [matchLinkedIn, 4, true],
+  [hasAt, -4],
+  [hasComma, -2],
+];
 
 const normalizeSpaces = (value: string) => value.replace(/\s+/g, " ").trim();
 
@@ -41,7 +57,9 @@ const extractNameParts = (name: string) => {
 const extractAddress = (lines: TextItem[][], location: string) => {
   const lineTexts = lines
     .map((line) => normalizeSpaces(line.map((item) => item.text).join(" ")))
-    .filter(Boolean);
+    .filter(
+      (lineText) => Boolean(lineText) && !/github|linkedin|@/i.test(lineText)
+    );
 
   const streetAddress = lineTexts.find((text) => STREET_ADDRESS_PATTERN.test(text));
   const cityStateZip =
@@ -59,7 +77,6 @@ export const matchOnlyLetterSpaceOrPeriod = (item: TextItem) =>
 // Email
 // Simple email regex: xxx@xxx.xxx (xxx = anything not space)
 export const matchEmail = (item: TextItem) => item.text.match(/\S+@\S+\.\S+/);
-const hasAt = (item: TextItem) => item.text.includes("@");
 
 // Phone
 // Simple phone regex that matches (xxx)-xxx-xxxx where () and - are optional, - can also be space
@@ -163,7 +180,7 @@ const SUMMARY_FEATURE_SETS: FeatureSet[] = [
 
 export const extractProfile = (sections: ResumeSectionToLines) => {
   const lines = sections.profile || [];
-  const textItems = lines.flat();
+  const textItems = splitDelimitedTextItems(lines.flat());
 
   const [name, nameScores] = getTextWithHighestFeatureScore(
     textItems,
@@ -184,6 +201,18 @@ export const extractProfile = (sections: ResumeSectionToLines) => {
   const [url, urlScores] = getTextWithHighestFeatureScore(
     textItems,
     URL_FEATURE_SETS
+  );
+  const [github, githubScores] = getTextWithHighestFeatureScore(
+    textItems,
+    GITHUB_FEATURE_SETS,
+    true,
+    true
+  );
+  const [linkedin, linkedinScores] = getTextWithHighestFeatureScore(
+    textItems,
+    LINKEDIN_FEATURE_SETS,
+    true,
+    true
   );
   const [summary, summaryScores] = getTextWithHighestFeatureScore(
     textItems,
@@ -212,6 +241,8 @@ export const extractProfile = (sections: ResumeSectionToLines) => {
       firstName,
       lastName,
       address,
+      github,
+      linkedin,
       email,
       phone,
       location,
@@ -226,6 +257,8 @@ export const extractProfile = (sections: ResumeSectionToLines) => {
       phone: phoneScores,
       location: locationScores,
       url: urlScores,
+      github: githubScores,
+      linkedin: linkedinScores,
       summary: summaryScores,
     },
   };

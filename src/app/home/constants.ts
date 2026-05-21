@@ -13,6 +13,8 @@ export const END_HOME_RESUME: Resume = {
     firstName: "John",
     lastName: "Doe",
     address: "123 Main St, NYC, NY",
+    github: "Github:open-resume",
+    linkedin: "linkedin.com/in/open-resume",
     summary:
       "Software engineer obsessed with building exceptional products that people love",
     email: "hello@openresume.com",
@@ -24,6 +26,7 @@ export const END_HOME_RESUME: Resume = {
     {
       company: "ABC Company",
       jobTitle: "Software Engineer",
+      location: "San Francisco, CA",
       date: "May 2023 - Present",
       descriptions: [
         "Lead a cross-functional team of 5 engineers in developing a search bar, which enables thousands of daily active users to search content across the entire platform",
@@ -34,6 +37,7 @@ export const END_HOME_RESUME: Resume = {
     {
       company: "DEF Organization",
       jobTitle: "Software Engineer Intern",
+      location: "Boston, MA",
       date: "Summer 2022",
       descriptions: [
         "Re-architected the existing content editor to be mobile responsive that led to a 10% increase in mobile user engagement",
@@ -44,6 +48,7 @@ export const END_HOME_RESUME: Resume = {
     {
       company: "XYZ University",
       jobTitle: "Research Assistant",
+      location: "Ithaca, NY",
       date: "Summer 2021",
       descriptions: [
         "Devised a new NLP algorithm in text classification that results in 10% accuracy increase",

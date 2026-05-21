@@ -7,7 +7,19 @@ import { ResumeProfile } from "lib/redux/types";
 export const ProfileForm = () => {
   const profile = useAppSelector(selectProfile);
   const dispatch = useAppDispatch();
-  const { name, email, phone, url, summary, location } = profile;
+  const {
+    name,
+    firstName,
+    lastName,
+    address,
+    github,
+    linkedin,
+    email,
+    phone,
+    url,
+    summary,
+    location,
+  } = profile;
 
   const handleProfileChange = (field: keyof ResumeProfile, value: string) => {
     dispatch(changeProfile({ field, value }));
@@ -22,6 +34,46 @@ export const ProfileForm = () => {
           name="name"
           placeholder="Sal Khan"
           value={name}
+          onChange={handleProfileChange}
+        />
+        <Input
+          label="First Name"
+          labelClassName="col-span-3"
+          name="firstName"
+          placeholder="Sal"
+          value={firstName}
+          onChange={handleProfileChange}
+        />
+        <Input
+          label="Last Name"
+          labelClassName="col-span-3"
+          name="lastName"
+          placeholder="Khan"
+          value={lastName}
+          onChange={handleProfileChange}
+        />
+        <Input
+          label="Address"
+          labelClassName="col-span-full"
+          name="address"
+          placeholder="Binghamton, NY"
+          value={address}
+          onChange={handleProfileChange}
+        />
+        <Input
+          label="GitHub"
+          labelClassName="col-span-3"
+          name="github"
+          placeholder="Github:Sathwik-N-B"
+          value={github}
+          onChange={handleProfileChange}
+        />
+        <Input
+          label="LinkedIn"
+          labelClassName="col-span-3"
+          name="linkedin"
+          placeholder="linkedin.com/in/sathwiknb"
+          value={linkedin}
           onChange={handleProfileChange}
         />
         <Textarea

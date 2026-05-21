@@ -12,6 +12,7 @@ import {
   isBold,
 } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/common-features";
 import { divideSectionIntoSubsections } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/subsections";
+import { splitDelimitedTextItems } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/split-delimited-text-items";
 import { getTextWithHighestFeatureScore } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/feature-scoring-system";
 import {
   getBulletPointsFromLines,
@@ -34,6 +35,28 @@ const JOB_TITLE_FEATURE_SET: FeatureSet[] = [
   [hasMoreThan5Words, -2],
 ];
 
+const LOCATION_FEATURE_SET: FeatureSet[] = [
+  [
+    (item: TextItem) => item.text.match(/[A-Z][a-zA-Z\s.'-]+,\s*[A-Z][a-zA-Z\s.'-]+/),
+    4,
+    true,
+  ],
+  [hasNumber, -4],
+  [hasJobTitle, -2],
+];
+
+const extractCompanyName = (text: string) =>
+  text
+    .split("|")[0]
+    .split(",")[0]
+    .trim();
+
+const extractJobTitleName = (text: string) => {
+  const firstSegment = text.split("|")[0].trim();
+  const [, ...rest] = firstSegment.split(",");
+  return rest.join(",").trim() || firstSegment;
+};
+
 export const extractWorkExperience = (sections: ResumeSectionToLines) => {
   const workExperiences: ResumeWorkExperience[] = [];
   const workExperiencesScores = [];
@@ -46,9 +69,9 @@ export const extractWorkExperience = (sections: ResumeSectionToLines) => {
   for (const subsectionLines of subsections) {
     const descriptionsLineIdx = getDescriptionsLineIdx(subsectionLines) ?? 2;
 
-    const subsectionInfoTextItems = subsectionLines
-      .slice(0, descriptionsLineIdx)
-      .flat();
+    const subsectionInfoTextItems = splitDelimitedTextItems(
+      subsectionLines.slice(0, descriptionsLineIdx).flat()
+    );
     const [date, dateScores] = getTextWithHighestFeatureScore(
       subsectionInfoTextItems,
       DATE_FEATURE_SETS
@@ -56,6 +79,10 @@ export const extractWorkExperience = (sections: ResumeSectionToLines) => {
     const [jobTitle, jobTitleScores] = getTextWithHighestFeatureScore(
       subsectionInfoTextItems,
       JOB_TITLE_FEATURE_SET
+    );
+    const [location, locationScores] = getTextWithHighestFeatureScore(
+      subsectionInfoTextItems,
+      LOCATION_FEATURE_SET
     );
     const COMPANY_FEATURE_SET: FeatureSet[] = [
       [isBold, 2],
@@ -72,11 +99,18 @@ export const extractWorkExperience = (sections: ResumeSectionToLines) => {
       subsectionLines.slice(descriptionsLineIdx);
     const descriptions = getBulletPointsFromLines(subsectionDescriptionsLines);
 
-    workExperiences.push({ company, jobTitle, date, descriptions });
+    workExperiences.push({
+      company: extractCompanyName(company || jobTitle),
+      jobTitle: extractJobTitleName(jobTitle || company),
+      location,
+      date,
+      descriptions,
+    });
     workExperiencesScores.push({
       companyScores,
       jobTitleScores,
       dateScores,
+      locationScores,
     });
   }
   return { workExperiences, workExperiencesScores };

@@ -64,6 +64,8 @@ export const ResumeTable = ({ resume }: { resume: Resume }) => {
         <TableRow label="First Name" value={resume.profile.firstName} />
         <TableRow label="Last Name" value={resume.profile.lastName} />
         <TableRow label="Address" value={resume.profile.address} />
+        <TableRow label="GitHub" value={resume.profile.github} />
+        <TableRow label="LinkedIn" value={resume.profile.linkedin} />
         <TableRow label="Email" value={resume.profile.email} />
         <TableRow label="Phone" value={resume.profile.phone} />
         <TableRow label="Location" value={resume.profile.location} />
@@ -92,6 +94,7 @@ export const ResumeTable = ({ resume }: { resume: Resume }) => {
           <Fragment key={idx}>
             <TableRow label="Company" value={workExperience.company} />
             <TableRow label="Job Title" value={workExperience.jobTitle} />
+            <TableRow label="Location" value={workExperience.location} />
             <TableRow label="Date" value={workExperience.date} />
             <TableRow
               label="Descriptions"
